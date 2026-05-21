@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Activity mc:Ignorable="sap sap2010"
+          x:Class="AutomationTestingFramework.Tests.SAPAutomation.TC007_SAPLoginTest"
+          xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+          xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+          xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:ui="http://schemas.uipath.com/workflow/activities">
+
+  <!--
+    Test Case  : TC007 - SAP S/4HANA Login Test
+    Description: Validates SAP GUI login using UiPath SAP automation activities
+    Author     : Kavysree
+    Tags       : SAP, GUI, Login, Smoke, Regression
+    Priority   : Critical
+    SAP Module : Basis / Cross-Module
+    Connection : SAP GUI 7.70+
+  -->
+
+  <x:Members>
+    <x:Property Name="in_SAPServer" Type="InArgument(x:String)" />
+    <x:Property Name="in_SAPClient" Type="InArgument(x:String)" />
+    <x:Property Name="in_SAPUsername" Type="InArgument(x:String)" />
+    <x:Property Name="in_SAPPassword" Type="InArgument(x:String)" />
+    <x:Property Name="in_SAPLanguage" Type="InArgument(x:String)" />
+    <x:Property Name="out_LoginStatus" Type="OutArgument(x:Boolean)" />
+    <x:Property Name="out_SAPSessionID" Type="OutArgument(x:String)" />
+  </x:Members>
+
+  <Sequence DisplayName="TC007 - SAP Login Test">
+    <Sequence.Variables>
+      <Variable Name="v_IsLoggedIn" Type="x:Boolean" Default="False" />
+      <Variable Name="v_SessionID" Type="x:String" />
+      <Variable Name="v_SAPWindowTitle" Type="x:String" />
+    </Sequence.Variables>
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC007] SAP Login Test | Server: ' + in_SAPServer + ' | Client: ' + in_SAPClient" />
+
+    <!-- Attach to SAP GUI Application -->
+    <ui:AttachWindow DisplayName="Attach to SAP Logon"
+                     Selector="&lt;wnd app='saplogon.exe' cls='SAP_FRONTEND_SESSION' title='SAP Logon *'/&gt;">
+      <ui:AttachWindow.Body>
+        <ActivityAction x:TypeArguments="ui:WindowScope">
+          <ActivityAction.Argument>
+            <DelegateInArgument Name="windowScope" x:TypeArguments="ui:WindowScope" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="SAP Login Sequence">
+
+            <!-- Enter Client -->
+            <ui:TypeInto DisplayName="Enter SAP Client"
+                         Text="[in_SAPClient]"
+                         Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiEdit' name='rsyst/mandt'/&gt;"
+                         ClearBefore="True" />
+
+            <!-- Enter Username -->
+            <ui:TypeInto DisplayName="Enter SAP Username"
+                         Text="[in_SAPUsername]"
+                         Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiEdit' name='rsyst/bname'/&gt;"
+                         ClearBefore="True" />
+
+            <!-- Enter Password -->
+            <ui:TypeInto DisplayName="Enter SAP Password"
+                         Text="[in_SAPPassword]"
+                         Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiPasswordField' name='rsyst/bcode'/&gt;"
+                         ClearBefore="True" />
+
+            <!-- Select Language -->
+            <ui:TypeInto DisplayName="Enter Language"
+                         Text="[in_SAPLanguage]"
+                         Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiEdit' name='rsyst/langu'/&gt;"
+                         ClearBefore="True" />
+
+            <!-- Press Enter to Login -->
+            <ui:SendHotkey DisplayName="Press Enter to Login"
+                           Key="Enter"
+                           Selector="&lt;wnd app='saplogon.exe' cls='SAP_FRONTEND_SESSION'/&gt;" />
+
+            <!-- Wait for SAP Easy Access Menu -->
+            <ui:Element DisplayName="Wait for SAP Easy Access"
+                        Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiMainWindow' title='SAP Easy Access'/&gt;"
+                        Timeout="[TimeSpan.FromSeconds(30)]" />
+
+            <!-- Get Window Title to Verify -->
+            <ui:GetText DisplayName="Get SAP Window Title"
+                        Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiMainWindow'/&gt;"
+                        Value="[v_SAPWindowTitle]" />
+
+            <!-- Verify Login Success -->
+            <ui:VerifyExpression DisplayName="Verify: SAP Login Successful"
+                                 Expression="[v_SAPWindowTitle.Contains(&quot;SAP Easy Access&quot;)]"
+                                 ContinueOnFailure="False" />
+
+            <Assign DisplayName="Set Login Success">
+              <Assign.To><OutArgument x:TypeArguments="x:Boolean"><VariableReference x:TypeArguments="x:Boolean" Variable="v_IsLoggedIn" /></OutArgument></Assign.To>
+              <Assign.Value><InArgument x:TypeArguments="x:Boolean">True</InArgument></Assign.Value>
+            </Assign>
+
+          </Sequence>
+        </ActivityAction>
+      </ui:AttachWindow.Body>
+    </ui:AttachWindow>
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC007] SAP Login PASSED | LoginStatus: ' + v_IsLoggedIn.ToString()" />
+
+    <Assign DisplayName="Output Login Status">
+      <Assign.To><OutArgument x:TypeArguments="x:Boolean"><ArgumentReference x:TypeArguments="x:Boolean" ArgumentName="out_LoginStatus" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:Boolean">[v_IsLoggedIn]</InArgument></Assign.Value>
+    </Assign>
+
+  </Sequence>
+</Activity>

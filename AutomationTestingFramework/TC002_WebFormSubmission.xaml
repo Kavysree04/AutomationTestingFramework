@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Activity mc:Ignorable="sap sap2010"
+          x:Class="AutomationTestingFramework.Tests.WebAutomation.TC002_WebFormSubmission"
+          xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+          xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+          xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:ui="http://schemas.uipath.com/workflow/activities">
+
+  <!--
+    Test Case  : TC002 - Web Form Submission
+    Description: Validates web form data entry and submission
+    Author     : Kavysree
+    Tags       : Web, Form, Functional, Regression
+    Priority   : High
+  -->
+
+  <x:Members>
+    <x:Property Name="in_URL" Type="InArgument(x:String)" />
+    <x:Property Name="in_FormData" Type="InArgument(x:String)" />
+    <x:Property Name="out_SubmissionStatus" Type="OutArgument(x:String)" />
+  </x:Members>
+
+  <Sequence DisplayName="TC002 - Web Form Submission Test">
+    <Sequence.Variables>
+      <Variable Name="v_Status" Type="x:String" Default="Not Started" />
+      <Variable Name="v_ConfirmationText" Type="x:String" />
+    </Sequence.Variables>
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC002] Starting Web Form Submission Test'" />
+
+    <ui:OpenBrowser DisplayName="Open Browser - Form Page"
+                    Url="[in_URL]"
+                    BrowserType="Chrome">
+      <ui:OpenBrowser.Body>
+        <ActivityAction x:TypeArguments="ui:BrowserScope">
+          <ActivityAction.Argument>
+            <DelegateInArgument Name="browserScope" x:TypeArguments="ui:BrowserScope" />
+          </ActivityAction.Argument>
+          <Sequence>
+
+            <ui:WaitPageLoad DisplayName="Wait for Form Page" Timeout="[TimeSpan.FromSeconds(20)]" />
+
+            <!-- Fill First Name -->
+            <ui:TypeInto DisplayName="Enter First Name"
+                         Text="TestUser"
+                         Selector="&lt;webctrl id='firstName' tag='INPUT'/&gt;"
+                         ClearBefore="True" />
+
+            <!-- Fill Last Name -->
+            <ui:TypeInto DisplayName="Enter Last Name"
+                         Text="Automation"
+                         Selector="&lt;webctrl id='lastName' tag='INPUT'/&gt;"
+                         ClearBefore="True" />
+
+            <!-- Fill Email -->
+            <ui:TypeInto DisplayName="Enter Email"
+                         Text="testuser@automation.com"
+                         Selector="&lt;webctrl id='email' tag='INPUT'/&gt;"
+                         ClearBefore="True" />
+
+            <!-- Select Dropdown -->
+            <ui:SelectItem DisplayName="Select Department"
+                           Item="Quality Assurance"
+                           Selector="&lt;webctrl id='department' tag='SELECT'/&gt;" />
+
+            <!-- Click Submit -->
+            <ui:Click DisplayName="Click Submit"
+                      Selector="&lt;webctrl tag='BUTTON' aaname='Submit'/&gt;" />
+
+            <ui:WaitPageLoad DisplayName="Wait for Confirmation" Timeout="[TimeSpan.FromSeconds(15)]" />
+
+            <!-- Get Confirmation -->
+            <ui:GetText DisplayName="Get Confirmation Message"
+                        Selector="&lt;webctrl class='success-message' tag='DIV'/&gt;"
+                        Value="[v_ConfirmationText]" />
+
+            <!-- Verify Submission -->
+            <ui:VerifyExpression DisplayName="Verify: Form Submitted Successfully"
+                                 Expression="[v_ConfirmationText.Contains(&quot;success&quot;) OrElse v_ConfirmationText.Contains(&quot;submitted&quot;)]"
+                                 ContinueOnFailure="False" />
+
+            <Assign DisplayName="Set Status Passed">
+              <Assign.To><OutArgument x:TypeArguments="x:String"><VariableReference x:TypeArguments="x:String" Variable="v_Status" /></OutArgument></Assign.To>
+              <Assign.Value><InArgument x:TypeArguments="x:String">Passed</InArgument></Assign.Value>
+            </Assign>
+
+          </Sequence>
+        </ActivityAction>
+      </ui:OpenBrowser.Body>
+    </ui:OpenBrowser>
+
+    <ui:LogMessage Level="Info" Message="'[TC002] Form Submission Test PASSED'" />
+
+    <Assign DisplayName="Output Status">
+      <Assign.To><OutArgument x:TypeArguments="x:String"><ArgumentReference x:TypeArguments="x:String" ArgumentName="out_SubmissionStatus" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[v_Status]</InArgument></Assign.Value>
+    </Assign>
+
+  </Sequence>
+</Activity>

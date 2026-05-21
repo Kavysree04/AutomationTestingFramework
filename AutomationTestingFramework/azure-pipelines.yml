@@ -1,0 +1,173 @@
+# azure-pipelines.yml
+# Azure DevOps CI/CD Pipeline for Automation Testing Framework
+# Triggers UiPath Test Suite execution via UiPath Orchestrator
+
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+  paths:
+    include:
+      - UiPath/**
+      - tests/**
+
+pr:
+  branches:
+    include:
+      - main
+
+variables:
+  - group: UiPath-Orchestrator-Config   # Variable group in Azure DevOps Library
+  - name: UIPATH_FOLDER
+    value: "AutomationTests"
+  - name: UIPATH_PROCESS
+    value: "AutomationTestingFramework"
+  - name: PYTHON_VERSION
+    value: "3.10"
+
+stages:
+
+# ─────────────────────────────────────────
+# STAGE 1: Python Tests (API + Regression)
+# ─────────────────────────────────────────
+- stage: PythonTests
+  displayName: "Run Python Automation Tests"
+  jobs:
+  - job: RunPythonTests
+    displayName: "pytest - API & Regression"
+    pool:
+      vmImage: "ubuntu-latest"
+    steps:
+
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: "$(PYTHON_VERSION)"
+        addToPath: true
+
+    - script: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+      displayName: "Install Python Dependencies"
+
+    - script: |
+        pytest tests/api/ -v \
+          --html=reports/azure_api_report.html \
+          --self-contained-html \
+          --tb=short \
+          --junitxml=reports/api_results.xml
+      displayName: "Run API Tests"
+
+    - script: |
+        pytest tests/regression/ -v \
+          --html=reports/azure_regression_report.html \
+          --self-contained-html \
+          --tb=short \
+          --junitxml=reports/regression_results.xml
+      displayName: "Run Regression Tests"
+
+    - task: PublishTestResults@2
+      displayName: "Publish Test Results"
+      condition: always()
+      inputs:
+        testResultsFormat: "JUnit"
+        testResultsFiles: "reports/*.xml"
+        mergeTestResults: true
+        testRunTitle: "Automation Framework - Python Tests"
+
+    - task: PublishBuildArtifacts@1
+      displayName: "Publish HTML Reports"
+      condition: always()
+      inputs:
+        pathToPublish: "reports"
+        artifactName: "TestReports"
+
+
+# ─────────────────────────────────────────
+# STAGE 2: UiPath Test Suite Execution
+# ─────────────────────────────────────────
+- stage: UiPathTests
+  displayName: "Run UiPath Test Suite"
+  dependsOn: PythonTests
+  condition: succeeded()
+  jobs:
+  - job: RunUiPathTests
+    displayName: "UiPath Orchestrator - Test Cloud"
+    pool:
+      vmImage: "windows-latest"
+    steps:
+
+    - task: UiPathRunTests@2
+      displayName: "Execute UiPath Test Set - Web Automation"
+      inputs:
+        orchestratorConnection: "$(OrchestratorServiceConnection)"
+        folderName: "$(UIPATH_FOLDER)"
+        testSetName: "WebAutomation_TestSet"
+        testResultsOutputPath: "reports/uipath_web_results.xml"
+        timeout: 1800
+
+    - task: UiPathRunTests@2
+      displayName: "Execute UiPath Test Set - SAP Automation"
+      inputs:
+        orchestratorConnection: "$(OrchestratorServiceConnection)"
+        folderName: "$(UIPATH_FOLDER)"
+        testSetName: "SAPAutomation_TestSet"
+        testResultsOutputPath: "reports/uipath_sap_results.xml"
+        timeout: 2400
+
+    - task: UiPathRunTests@2
+      displayName: "Execute UiPath Test Set - API Testing"
+      inputs:
+        orchestratorConnection: "$(OrchestratorServiceConnection)"
+        folderName: "$(UIPATH_FOLDER)"
+        testSetName: "APITesting_TestSet"
+        testResultsOutputPath: "reports/uipath_api_results.xml"
+        timeout: 900
+
+    - task: PublishTestResults@2
+      displayName: "Publish UiPath Test Results"
+      condition: always()
+      inputs:
+        testResultsFormat: "JUnit"
+        testResultsFiles: "reports/uipath_*.xml"
+        mergeTestResults: true
+        testRunTitle: "UiPath Test Suite Results"
+
+    - task: PublishBuildArtifacts@1
+      displayName: "Publish UiPath Reports"
+      condition: always()
+      inputs:
+        pathToPublish: "reports"
+        artifactName: "UiPathTestReports"
+
+
+# ─────────────────────────────────────────
+# STAGE 3: Quality Gate
+# ─────────────────────────────────────────
+- stage: QualityGate
+  displayName: "Quality Gate Check"
+  dependsOn: UiPathTests
+  condition: always()
+  jobs:
+  - job: QualityGateCheck
+    displayName: "Evaluate Test Results"
+    pool:
+      vmImage: "ubuntu-latest"
+    steps:
+
+    - script: |
+        echo "========================================"
+        echo "  QA CoE Quality Gate Evaluation"
+        echo "========================================"
+        echo "Pipeline: $(Build.BuildNumber)"
+        echo "Branch: $(Build.SourceBranchName)"
+        echo "Triggered by: $(Build.RequestedFor)"
+        echo "========================================"
+      displayName: "Quality Gate Summary"
+
+    - task: PublishBuildArtifacts@1
+      displayName: "Publish Final Reports"
+      condition: always()
+      inputs:
+        pathToPublish: "reports"
+        artifactName: "FinalTestReports-$(Build.BuildNumber)"

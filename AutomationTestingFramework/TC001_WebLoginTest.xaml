@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Activity mc:Ignorable="sap sap2010"
+          x:Class="AutomationTestingFramework.Tests.WebAutomation.TC001_WebLoginTest"
+          xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+          xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+          xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:ui="http://schemas.uipath.com/workflow/activities">
+
+  <!--
+    Test Case  : TC001 - Web Login Test
+    Description: Validates successful login to web application
+    Author     : Kavysree
+    Tags       : Web, Login, Smoke, Regression
+    Priority   : High
+  -->
+
+  <x:Members>
+    <x:Property Name="in_URL" Type="InArgument(x:String)" />
+    <x:Property Name="in_Username" Type="InArgument(x:String)" />
+    <x:Property Name="in_Password" Type="InArgument(x:String)" />
+    <x:Property Name="out_LoginStatus" Type="OutArgument(x:Boolean)" />
+  </x:Members>
+
+  <Sequence DisplayName="TC001 - Web Login Test">
+    <Sequence.Variables>
+      <Variable Name="v_IsLoginSuccessful" Type="x:Boolean" Default="False" />
+      <Variable Name="v_PageTitle" Type="x:String" />
+    </Sequence.Variables>
+
+    <ui:LogMessage DisplayName="Log: Starting TC001"
+                   Level="Info"
+                   Message="'[TC001] Starting Web Login Test | URL: ' + in_URL" />
+
+    <!-- Open Browser -->
+    <ui:OpenBrowser DisplayName="Open Browser"
+                    Url="[in_URL]"
+                    BrowserType="Chrome">
+      <ui:OpenBrowser.Body>
+        <ActivityAction x:TypeArguments="ui:BrowserScope">
+          <ActivityAction.Argument>
+            <DelegateInArgument Name="browserScope" x:TypeArguments="ui:BrowserScope" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Browser Actions">
+
+            <!-- Wait for page load -->
+            <ui:WaitPageLoad DisplayName="Wait for Page Load" Timeout="[TimeSpan.FromSeconds(30)]" />
+
+            <!-- Type Username -->
+            <ui:TypeInto DisplayName="Enter Username"
+                         Text="[in_Username]"
+                         ClearBefore="True"
+                         Selector="&lt;webctrl id='username' tag='INPUT'/&gt;" />
+
+            <!-- Type Password -->
+            <ui:TypeInto DisplayName="Enter Password"
+                         Text="[in_Password]"
+                         ClearBefore="True"
+                         Selector="&lt;webctrl id='password' tag='INPUT'/&gt;" />
+
+            <!-- Click Login Button -->
+            <ui:Click DisplayName="Click Login Button"
+                      Selector="&lt;webctrl tag='BUTTON' type='submit'/&gt;" />
+
+            <!-- Wait for Dashboard -->
+            <ui:WaitPageLoad DisplayName="Wait for Dashboard" Timeout="[TimeSpan.FromSeconds(20)]" />
+
+            <!-- Get Page Title -->
+            <ui:GetText DisplayName="Get Page Title"
+                        Selector="&lt;webctrl tag='H1'/&gt;"
+                        Value="[v_PageTitle]" />
+
+            <!-- Verify Login -->
+            <ui:VerifyExpression DisplayName="Verify: Login Successful"
+                                 Expression="[v_PageTitle.Contains(&quot;Dashboard&quot;) OrElse v_PageTitle.Contains(&quot;Home&quot;)]"
+                                 ContinueOnFailure="False" />
+
+            <Assign DisplayName="Set Login Status">
+              <Assign.To><OutArgument x:TypeArguments="x:Boolean"><VariableReference x:TypeArguments="x:Boolean" Variable="v_IsLoginSuccessful" /></OutArgument></Assign.To>
+              <Assign.Value><InArgument x:TypeArguments="x:Boolean">True</InArgument></Assign.Value>
+            </Assign>
+
+          </Sequence>
+        </ActivityAction>
+      </ui:OpenBrowser.Body>
+    </ui:OpenBrowser>
+
+    <ui:LogMessage DisplayName="Log: TC001 Passed"
+                   Level="Info"
+                   Message="'[TC001] Web Login Test PASSED | Status: ' + v_IsLoginSuccessful.ToString()" />
+
+    <Assign DisplayName="Output Login Status">
+      <Assign.To><OutArgument x:TypeArguments="x:Boolean"><ArgumentReference x:TypeArguments="x:Boolean" ArgumentName="out_LoginStatus" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:Boolean">[v_IsLoginSuccessful]</InArgument></Assign.Value>
+    </Assign>
+
+  </Sequence>
+</Activity>

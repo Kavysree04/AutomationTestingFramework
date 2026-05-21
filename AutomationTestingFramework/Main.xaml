@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Activity mc:Ignorable="sap sap2010 sads" 
+          x:Class="AutomationTestingFramework.Main"
+          xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+          xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
+          xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+          xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+          xmlns:sads="http://schemas.microsoft.com/netfx/2010/xaml/activities/debugger"
+          xmlns:scg="clr-namespace:System.Collections.Generic;assembly=mscorlib"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:ui="http://schemas.uipath.com/workflow/activities">
+  
+  <!-- 
+    AutomationTestingFramework - Main Entry Point
+    Author: Kavysree
+    Description: Orchestrates all test suites - Web, API, SAP S/4HANA
+    Version: 1.0.0
+  -->
+
+  <x:Members>
+    <x:Property Name="in_Environment" Type="InArgument(x:String)" />
+    <x:Property Name="in_TestSuite" Type="InArgument(x:String)" />
+    <x:Property Name="out_ExecutionStatus" Type="OutArgument(x:String)" />
+  </x:Members>
+
+  <sap2010:WorkflowViewState.IdRef>Main</sap2010:WorkflowViewState.IdRef>
+
+  <Sequence DisplayName="Main - Test Orchestrator" sap:VirtualizedContainerService.HintSize="600,800">
+    <Sequence.Variables>
+      <Variable Name="v_TestSuite" Type="x:String" Default="All" />
+      <Variable Name="v_ExecutionStatus" Type="x:String" Default="Not Started" />
+      <Variable Name="v_StartTime" Type="DateTime" />
+    </Sequence.Variables>
+
+    <!-- Log Start -->
+    <ui:LogMessage DisplayName="Log: Framework Started"
+                   Level="Info"
+                   Message="'[AutomationTestingFramework] Execution Started | Suite: ' + in_TestSuite + ' | Environment: ' + in_Environment" />
+
+    <!-- Assign Start Time -->
+    <Assign DisplayName="Capture Start Time">
+      <Assign.To><OutArgument x:TypeArguments="DateTime"><VariableReference x:TypeArguments="DateTime" Variable="v_StartTime" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="DateTime">DateTime.Now</InArgument></Assign.Value>
+    </Assign>
+
+    <!-- Try-Catch for full test run -->
+    <TryCatch DisplayName="Execute Test Suite">
+      <TryCatch.Try>
+        <Sequence DisplayName="Run Selected Suite">
+
+          <!-- Web Automation Suite -->
+          <If DisplayName="Run Web Tests?" Condition="[in_TestSuite = &quot;All&quot; OrElse in_TestSuite = &quot;Web&quot;]">
+            <If.Then>
+              <InvokeWorkflowFile DisplayName="Invoke: Web Automation Suite"
+                                  WorkflowFileName="Tests\WebAutomation\TC001_WebLoginTest.xaml" />
+            </If.Then>
+          </If>
+
+          <!-- API Testing Suite -->
+          <If DisplayName="Run API Tests?" Condition="[in_TestSuite = &quot;All&quot; OrElse in_TestSuite = &quot;API&quot;]">
+            <If.Then>
+              <InvokeWorkflowFile DisplayName="Invoke: API Testing Suite"
+                                  WorkflowFileName="Tests\APITesting\TC004_APIGetRequest.xaml" />
+            </If.Then>
+          </If>
+
+          <!-- SAP Automation Suite -->
+          <If DisplayName="Run SAP Tests?" Condition="[in_TestSuite = &quot;All&quot; OrElse in_TestSuite = &quot;SAP&quot;]">
+            <If.Then>
+              <InvokeWorkflowFile DisplayName="Invoke: SAP Automation Suite"
+                                  WorkflowFileName="Tests\SAPAutomation\TC007_SAPLoginTest.xaml" />
+            </If.Then>
+          </If>
+
+          <Assign DisplayName="Set Status: Passed">
+            <Assign.To><OutArgument x:TypeArguments="x:String"><VariableReference x:TypeArguments="x:String" Variable="v_ExecutionStatus" /></OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:String">Passed</InArgument></Assign.Value>
+          </Assign>
+
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="Exception">
+          <ActivityAction x:TypeArguments="Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument Name="exception" x:TypeArguments="Exception" />
+            </ActivityAction.Argument>
+            <Sequence>
+              <ui:LogMessage DisplayName="Log: Test Failed"
+                             Level="Error"
+                             Message="'[ERROR] Test execution failed: ' + exception.Message" />
+              <Assign DisplayName="Set Status: Failed">
+                <Assign.To><OutArgument x:TypeArguments="x:String"><VariableReference x:TypeArguments="x:String" Variable="v_ExecutionStatus" /></OutArgument></Assign.To>
+                <Assign.Value><InArgument x:TypeArguments="x:String">Failed</InArgument></Assign.Value>
+              </Assign>
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+
+    <!-- Log End -->
+    <ui:LogMessage DisplayName="Log: Framework Completed"
+                   Level="Info"
+                   Message="'[AutomationTestingFramework] Execution Completed | Status: ' + v_ExecutionStatus" />
+
+    <!-- Output Status -->
+    <Assign DisplayName="Output Execution Status">
+      <Assign.To><OutArgument x:TypeArguments="x:String"><ArgumentReference x:TypeArguments="x:String" ArgumentName="out_ExecutionStatus" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[v_ExecutionStatus]</InArgument></Assign.Value>
+    </Assign>
+
+  </Sequence>
+</Activity>

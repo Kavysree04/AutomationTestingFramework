@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Activity mc:Ignorable="sap sap2010"
+          x:Class="AutomationTestingFramework.Tests.APITesting.TC004_APIGetRequest"
+          xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+          xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+          xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:ui="http://schemas.uipath.com/workflow/activities"
+          xmlns:web="clr-namespace:UiPath.Web.Activities;assembly=UiPath.Web.Activities">
+
+  <!--
+    Test Case  : TC004 - API GET Request Validation
+    Description: Validates REST API GET endpoint responses and schema
+    Author     : Kavysree
+    Tags       : API, REST, GET, Regression
+    Priority   : Critical
+  -->
+
+  <x:Members>
+    <x:Property Name="in_BaseURL" Type="InArgument(x:String)" />
+    <x:Property Name="in_Endpoint" Type="InArgument(x:String)" />
+    <x:Property Name="out_StatusCode" Type="OutArgument(x:Int32)" />
+    <x:Property Name="out_ResponseBody" Type="OutArgument(x:String)" />
+  </x:Members>
+
+  <Sequence DisplayName="TC004 - API GET Request Test">
+    <Sequence.Variables>
+      <Variable Name="v_Response" Type="x:String" />
+      <Variable Name="v_StatusCode" Type="x:Int32" />
+      <Variable Name="v_Headers" Type="x:String" />
+    </Sequence.Variables>
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC004] API GET Test | URL: ' + in_BaseURL + in_Endpoint" />
+
+    <!-- HTTP GET Request -->
+    <web:HttpClientRequest DisplayName="Send GET Request"
+                           EndPoint="[in_BaseURL + in_Endpoint]"
+                           Method="GET"
+                           Response="{x:Null}"
+                           ResponseStatusCode="[v_StatusCode]"
+                           ResponseContent="[v_Response]">
+      <web:HttpClientRequest.Headers>
+        <x:Array Type="web:HttpRequestHeader">
+          <web:HttpRequestHeader Key="Accept" Value="application/json" />
+          <web:HttpRequestHeader Key="Content-Type" Value="application/json" />
+        </x:Array>
+      </web:HttpClientRequest.Headers>
+    </web:HttpClientRequest>
+
+    <!-- Verify Status Code 200 -->
+    <ui:VerifyExpression DisplayName="Verify: Status Code is 200"
+                         Expression="[v_StatusCode = 200]"
+                         ContinueOnFailure="False" />
+
+    <!-- Verify Response Not Empty -->
+    <ui:VerifyExpression DisplayName="Verify: Response Body Not Empty"
+                         Expression="[Not String.IsNullOrEmpty(v_Response)]"
+                         ContinueOnFailure="False" />
+
+    <!-- Verify JSON Contains Expected Fields -->
+    <ui:VerifyExpression DisplayName="Verify: Response Contains ID Field"
+                         Expression="[v_Response.Contains(&quot;id&quot;)]"
+                         ContinueOnFailure="False" />
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC004] GET Request PASSED | StatusCode: ' + v_StatusCode.ToString()" />
+
+    <!-- Output Values -->
+    <Assign DisplayName="Output Status Code">
+      <Assign.To><OutArgument x:TypeArguments="x:Int32"><ArgumentReference x:TypeArguments="x:Int32" ArgumentName="out_StatusCode" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:Int32">[v_StatusCode]</InArgument></Assign.Value>
+    </Assign>
+
+    <Assign DisplayName="Output Response Body">
+      <Assign.To><OutArgument x:TypeArguments="x:String"><ArgumentReference x:TypeArguments="x:String" ArgumentName="out_ResponseBody" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[v_Response]</InArgument></Assign.Value>
+    </Assign>
+
+  </Sequence>
+</Activity>

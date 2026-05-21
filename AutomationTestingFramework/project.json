@@ -1,0 +1,51 @@
+{
+  "name": "AutomationTestingFramework",
+  "description": "UiPath Test Suite automation framework for Web, API, and SAP S/4HANA testing - aligned with QA CoE standards",
+  "main": "Main.xaml",
+  "dependencies": {
+    "UiPath.Excel.Activities": "[2.22.4]",
+    "UiPath.Mail.Activities": "[1.20.2]",
+    "UiPath.System.Activities": "[22.10.6]",
+    "UiPath.Testing.Activities": "[23.10.3]",
+    "UiPath.UIAutomation.Activities": "[23.10.6]",
+    "UiPath.Web.Activities": "[1.14.2]",
+    "UiPath.SAP.Activities": "[1.6.0]"
+  },
+  "projectVersion": "1.0.0",
+  "runtimeOptions": {
+    "autoDispose": false,
+    "isPausable": true,
+    "requiresUserInteraction": false,
+    "supportsPersistence": false
+  },
+  "designOptions": {
+    "projectProfile": "Attended",
+    "outputType": "Process",
+    "libraryOptions": {
+      "includeOriginalXaml": false,
+      "privateWorkflows": []
+    },
+    "fileInfoCollection": []
+  },
+  "expressionLanguage": "VisualBasic",
+  "entryPoints": [
+    {
+      "filePath": "Main.xaml",
+      "uniqueId": "main-entry",
+      "input": [],
+      "output": []
+    }
+  ],
+  "testCases": [
+    "Tests/WebAutomation/TC001_WebLoginTest.xaml",
+    "Tests/WebAutomation/TC002_WebFormSubmission.xaml",
+    "Tests/WebAutomation/TC003_WebNavigationTest.xaml",
+    "Tests/APITesting/TC004_APIGetRequest.xaml",
+    "Tests/APITesting/TC005_APIPostRequest.xaml",
+    "Tests/APITesting/TC006_APIResponseValidation.xaml",
+    "Tests/SAPAutomation/TC007_SAPLoginTest.xaml",
+    "Tests/SAPAutomation/TC008_SAPTCodeNavigation.xaml",
+    "Tests/SAPAutomation/TC009_SAPFioriApp.xaml",
+    "Tests/RegressionSuite/TC010_FullRegressionRun.xaml"
+  ]
+}

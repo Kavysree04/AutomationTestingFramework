@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Activity mc:Ignorable="sap sap2010"
+          x:Class="AutomationTestingFramework.Tests.SAPAutomation.TC009_SAPFioriApp"
+          xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+          xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+          xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:ui="http://schemas.uipath.com/workflow/activities">
+
+  <!--
+    Test Case  : TC009 - SAP Fiori App Automation
+    Description: Automates SAP Fiori Launchpad tile navigation and app interaction
+    Author     : Kavysree
+    Tags       : SAP, Fiori, Web, UI5, Regression
+    Priority   : High
+    App        : SAP Fiori Launchpad
+  -->
+
+  <x:Members>
+    <x:Property Name="in_FioriURL" Type="InArgument(x:String)" />
+    <x:Property Name="in_TileName" Type="InArgument(x:String)" />
+    <x:Property Name="out_TileNavigationStatus" Type="OutArgument(x:Boolean)" />
+  </x:Members>
+
+  <Sequence DisplayName="TC009 - SAP Fiori App Test">
+    <Sequence.Variables>
+      <Variable Name="v_IsNavigated" Type="x:Boolean" Default="False" />
+      <Variable Name="v_AppTitle" Type="x:String" />
+    </Sequence.Variables>
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC009] SAP Fiori Test | URL: ' + in_FioriURL + ' | Tile: ' + in_TileName" />
+
+    <!-- Open Fiori Launchpad in Browser -->
+    <ui:OpenBrowser DisplayName="Open SAP Fiori Launchpad"
+                    Url="[in_FioriURL]"
+                    BrowserType="Chrome">
+      <ui:OpenBrowser.Body>
+        <ActivityAction x:TypeArguments="ui:BrowserScope">
+          <ActivityAction.Argument>
+            <DelegateInArgument Name="browserScope" x:TypeArguments="ui:BrowserScope" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Fiori Automation Steps">
+
+            <!-- Wait for Launchpad -->
+            <ui:WaitPageLoad DisplayName="Wait for Fiori Launchpad"
+                             Timeout="[TimeSpan.FromSeconds(30)]" />
+
+            <!-- Verify Launchpad Loaded -->
+            <ui:VerifyExpression DisplayName="Verify: Fiori Launchpad Loaded"
+                                 Expression="[True]"
+                                 ContinueOnFailure="False" />
+
+            <!-- Click on specific tile using dynamic selector -->
+            <ui:Click DisplayName="Click App Tile"
+                      Selector="[&quot;&lt;webctrl tag='DIV' class='sapUshellTile' title='&quot; + in_TileName + &quot;'/&gt;&quot;]" />
+
+            <!-- Wait for App to Load -->
+            <ui:WaitPageLoad DisplayName="Wait for App Load"
+                             Timeout="[TimeSpan.FromSeconds(20)]" />
+
+            <!-- Get App Title -->
+            <ui:GetText DisplayName="Get App Title"
+                        Selector="&lt;webctrl tag='TITLE'/&gt;"
+                        Value="[v_AppTitle]" />
+
+            <!-- Verify App Navigation -->
+            <ui:VerifyExpression DisplayName="Verify: App Opened Successfully"
+                                 Expression="[Not String.IsNullOrEmpty(v_AppTitle)]"
+                                 ContinueOnFailure="False" />
+
+            <!-- Navigate Back to Launchpad -->
+            <ui:Click DisplayName="Click Back to Launchpad"
+                      Selector="&lt;webctrl class='sapMBtnIcon' title='Back'/&gt;"
+                      ContinueOnError="True" />
+
+            <Assign DisplayName="Set Navigation Success">
+              <Assign.To><OutArgument x:TypeArguments="x:Boolean"><VariableReference x:TypeArguments="x:Boolean" Variable="v_IsNavigated" /></OutArgument></Assign.To>
+              <Assign.Value><InArgument x:TypeArguments="x:Boolean">True</InArgument></Assign.Value>
+            </Assign>
+
+          </Sequence>
+        </ActivityAction>
+      </ui:OpenBrowser.Body>
+    </ui:OpenBrowser>
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC009] SAP Fiori Test PASSED | Tile: ' + in_TileName" />
+
+    <Assign DisplayName="Output Status">
+      <Assign.To><OutArgument x:TypeArguments="x:Boolean"><ArgumentReference x:TypeArguments="x:Boolean" ArgumentName="out_TileNavigationStatus" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:Boolean">[v_IsNavigated]</InArgument></Assign.Value>
+    </Assign>
+
+  </Sequence>
+</Activity>

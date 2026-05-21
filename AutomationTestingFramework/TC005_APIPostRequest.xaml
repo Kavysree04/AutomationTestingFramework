@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Activity mc:Ignorable="sap sap2010"
+          x:Class="AutomationTestingFramework.Tests.APITesting.TC005_APIPostRequest"
+          xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+          xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+          xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:ui="http://schemas.uipath.com/workflow/activities"
+          xmlns:web="clr-namespace:UiPath.Web.Activities;assembly=UiPath.Web.Activities">
+
+  <!--
+    Test Case  : TC005 - API POST Request Validation
+    Description: Validates REST API POST endpoint - resource creation
+    Author     : Kavysree
+    Tags       : API, REST, POST, CRUD, Regression
+    Priority   : Critical
+  -->
+
+  <x:Members>
+    <x:Property Name="in_BaseURL" Type="InArgument(x:String)" />
+    <x:Property Name="in_Endpoint" Type="InArgument(x:String)" />
+    <x:Property Name="in_RequestBody" Type="InArgument(x:String)" />
+    <x:Property Name="out_StatusCode" Type="OutArgument(x:Int32)" />
+    <x:Property Name="out_CreatedResourceID" Type="OutArgument(x:String)" />
+  </x:Members>
+
+  <Sequence DisplayName="TC005 - API POST Request Test">
+    <Sequence.Variables>
+      <Variable Name="v_Response" Type="x:String" />
+      <Variable Name="v_StatusCode" Type="x:Int32" />
+      <Variable Name="v_RequestPayload" Type="x:String"
+                Default="{&quot;title&quot;: &quot;Automated Test Post&quot;, &quot;body&quot;: &quot;Created by UiPath automation&quot;, &quot;userId&quot;: 1}" />
+    </Sequence.Variables>
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC005] API POST Test | URL: ' + in_BaseURL + in_Endpoint" />
+
+    <!-- HTTP POST Request -->
+    <web:HttpClientRequest DisplayName="Send POST Request"
+                           EndPoint="[in_BaseURL + in_Endpoint]"
+                           Method="POST"
+                           Body="[v_RequestPayload]"
+                           ResponseStatusCode="[v_StatusCode]"
+                           ResponseContent="[v_Response]">
+      <web:HttpClientRequest.Headers>
+        <x:Array Type="web:HttpRequestHeader">
+          <web:HttpRequestHeader Key="Content-Type" Value="application/json" />
+          <web:HttpRequestHeader Key="Accept" Value="application/json" />
+        </x:Array>
+      </web:HttpClientRequest.Headers>
+    </web:HttpClientRequest>
+
+    <!-- Verify 201 Created -->
+    <ui:VerifyExpression DisplayName="Verify: Status Code is 201"
+                         Expression="[v_StatusCode = 201]"
+                         ContinueOnFailure="False" />
+
+    <!-- Verify Response has ID -->
+    <ui:VerifyExpression DisplayName="Verify: Response Contains Created ID"
+                         Expression="[v_Response.Contains(&quot;id&quot;)]"
+                         ContinueOnFailure="False" />
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC005] POST Request PASSED | StatusCode: ' + v_StatusCode.ToString() + ' | Response: ' + v_Response" />
+
+    <Assign DisplayName="Output Status Code">
+      <Assign.To><OutArgument x:TypeArguments="x:Int32"><ArgumentReference x:TypeArguments="x:Int32" ArgumentName="out_StatusCode" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:Int32">[v_StatusCode]</InArgument></Assign.Value>
+    </Assign>
+
+  </Sequence>
+</Activity>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Activity mc:Ignorable="sap sap2010"
+          x:Class="AutomationTestingFramework.Reusable.LoadConfiguration"
+          xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+          xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+          xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:ui="http://schemas.uipath.com/workflow/activities"
+          xmlns:scg="clr-namespace:System.Collections.Generic;assembly=mscorlib">
+
+  <!--
+    Reusable Component : LoadConfiguration
+    Description        : Loads environment configuration from Config.xlsx
+                         Returns dictionary of all config values
+    Author             : Kavysree
+    Usage              : Invoke at start of every workflow to get config values
+  -->
+
+  <x:Members>
+    <x:Property Name="in_Environment" Type="InArgument(x:String)" />
+    <x:Property Name="out_Config" Type="OutArgument(scg:Dictionary(x:String, x:String))" />
+  </x:Members>
+
+  <Sequence DisplayName="Load Configuration">
+    <Sequence.Variables>
+      <Variable Name="v_Config" Type="scg:Dictionary(x:String, x:String)" />
+      <Variable Name="v_ConfigPath" Type="x:String" Default="Config\Config.xlsx" />
+    </Sequence.Variables>
+
+    <ui:LogMessage Level="Info"
+                   Message="'[Config] Loading configuration for environment: ' + in_Environment" />
+
+    <!-- Initialize Dictionary -->
+    <Assign DisplayName="Initialize Config Dictionary">
+      <Assign.To><OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)"><VariableReference x:TypeArguments="scg:Dictionary(x:String, x:String)" Variable="v_Config" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">New Dictionary(Of String, String)</InArgument></Assign.Value>
+    </Assign>
+
+    <!-- Load from Orchestrator Assets (production pattern) -->
+    <ui:GetAsset DisplayName="Get: Web Base URL"
+                 AssetName="WebBaseURL"
+                 AssetValue="[v_Config(&quot;WebBaseURL&quot;)]" />
+
+    <ui:GetAsset DisplayName="Get: API Base URL"
+                 AssetName="APIBaseURL"
+                 AssetValue="[v_Config(&quot;APIBaseURL&quot;)]" />
+
+    <ui:GetAsset DisplayName="Get: SAP Server"
+                 AssetName="SAPServer"
+                 AssetValue="[v_Config(&quot;SAPServer&quot;)]" />
+
+    <ui:GetAsset DisplayName="Get: SAP Client"
+                 AssetName="SAPClient"
+                 AssetValue="[v_Config(&quot;SAPClient&quot;)]" />
+
+    <ui:GetAsset DisplayName="Get: Fiori URL"
+                 AssetName="FioriBaseURL"
+                 AssetValue="[v_Config(&quot;FioriBaseURL&quot;)]" />
+
+    <ui:LogMessage Level="Info"
+                   Message="'[Config] Configuration loaded successfully | Keys: ' + v_Config.Count.ToString()" />
+
+    <Assign DisplayName="Output Config">
+      <Assign.To><OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)"><ArgumentReference x:TypeArguments="scg:Dictionary(x:String, x:String)" ArgumentName="out_Config" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[v_Config]</InArgument></Assign.Value>
+    </Assign>
+
+  </Sequence>
+</Activity>

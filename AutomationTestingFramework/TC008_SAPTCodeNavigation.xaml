@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Activity mc:Ignorable="sap sap2010"
+          x:Class="AutomationTestingFramework.Tests.SAPAutomation.TC008_SAPTCodeNavigation"
+          xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+          xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+          xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+          xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+          xmlns:ui="http://schemas.uipath.com/workflow/activities">
+
+  <!--
+    Test Case  : TC008 - SAP T-Code Navigation
+    Description: Validates navigation to multiple SAP T-Codes and screen verification
+    Author     : Kavysree
+    Tags       : SAP, GUI, TCode, Navigation, Regression
+    Priority   : High
+    T-Codes    : MM60, ME21N, VA01, FBL1N, SE16N
+  -->
+
+  <x:Members>
+    <x:Property Name="in_TCode" Type="InArgument(x:String)" />
+    <x:Property Name="in_ExpectedScreenTitle" Type="InArgument(x:String)" />
+    <x:Property Name="out_NavigationStatus" Type="OutArgument(x:Boolean)" />
+  </x:Members>
+
+  <Sequence DisplayName="TC008 - SAP T-Code Navigation Test">
+    <Sequence.Variables>
+      <Variable Name="v_ActualTitle" Type="x:String" />
+      <Variable Name="v_NavigationSuccess" Type="x:Boolean" Default="False" />
+    </Sequence.Variables>
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC008] Navigating to T-Code: ' + in_TCode" />
+
+    <ui:AttachWindow DisplayName="Attach to SAP Main Window"
+                     Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiMainWindow' title='SAP Easy Access'/&gt;">
+      <ui:AttachWindow.Body>
+        <ActivityAction x:TypeArguments="ui:WindowScope">
+          <ActivityAction.Argument>
+            <DelegateInArgument Name="windowScope" x:TypeArguments="ui:WindowScope" />
+          </ActivityAction.Argument>
+          <Sequence>
+
+            <!-- Enter T-Code in Command Field -->
+            <ui:TypeInto DisplayName="Enter T-Code"
+                         Text="[&quot;/n&quot; + in_TCode]"
+                         Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiOKCodeEdit' name='OKCode'/&gt;"
+                         ClearBefore="True" />
+
+            <!-- Press Enter -->
+            <ui:SendHotkey DisplayName="Execute T-Code"
+                           Key="Enter"
+                           Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiMainWindow'/&gt;" />
+
+            <!-- Wait for screen to load -->
+            <Delay DisplayName="Wait for Screen Load">
+              <Delay.Duration>
+                <InArgument x:TypeArguments="TimeSpan">00:00:02</InArgument>
+              </Delay.Duration>
+            </Delay>
+
+            <!-- Get Screen Title -->
+            <ui:GetText DisplayName="Get Screen Title"
+                        Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiMainWindow'/&gt;"
+                        Value="[v_ActualTitle]" />
+
+            <!-- Verify Screen Title -->
+            <ui:VerifyExpression DisplayName="Verify: Correct Screen Loaded"
+                                 Expression="[v_ActualTitle.Contains(in_ExpectedScreenTitle)]"
+                                 ContinueOnFailure="False" />
+
+            <!-- Handle possible popup dialogs -->
+            <TryCatch DisplayName="Handle Popup Dialogs">
+              <TryCatch.Try>
+                <ui:Click DisplayName="Close Popup if Present"
+                          Selector="&lt;wnd app='saplogon.exe' cls='SAPGuiButton' text='Continue'/&gt;"
+                          WaitForReady="NONE"
+                          ContinueOnError="True" />
+              </TryCatch.Try>
+              <TryCatch.Catches>
+                <Catch x:TypeArguments="Exception">
+                  <ActivityAction x:TypeArguments="Exception">
+                    <ActivityAction.Argument>
+                      <DelegateInArgument Name="ex" x:TypeArguments="Exception" />
+                    </ActivityAction.Argument>
+                    <ui:LogMessage Level="Info" Message="'No popup found - continuing'" />
+                  </ActivityAction>
+                </Catch>
+              </TryCatch.Catches>
+            </TryCatch>
+
+            <Assign DisplayName="Set Navigation Success">
+              <Assign.To><OutArgument x:TypeArguments="x:Boolean"><VariableReference x:TypeArguments="x:Boolean" Variable="v_NavigationSuccess" /></OutArgument></Assign.To>
+              <Assign.Value><InArgument x:TypeArguments="x:Boolean">True</InArgument></Assign.Value>
+            </Assign>
+
+          </Sequence>
+        </ActivityAction>
+      </ui:AttachWindow.Body>
+    </ui:AttachWindow>
+
+    <ui:LogMessage Level="Info"
+                   Message="'[TC008] T-Code Navigation PASSED | TCode: ' + in_TCode + ' | Title: ' + v_ActualTitle" />
+
+    <Assign DisplayName="Output Navigation Status">
+      <Assign.To><OutArgument x:TypeArguments="x:Boolean"><ArgumentReference x:TypeArguments="x:Boolean" ArgumentName="out_NavigationStatus" /></OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:Boolean">[v_NavigationSuccess]</InArgument></Assign.Value>
+    </Assign>
+
+  </Sequence>
+</Activity>
