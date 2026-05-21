@@ -1,0 +1,24 @@
+# config.yaml — Environment configuration for Automation Testing Framework
+
+# Application URLs
+base_url: "https://demo.automationtesting.in"
+api_base_url: "https://jsonplaceholder.typicode.com"
+
+# Browser Configuration
+browser: "chrome"
+headless: false
+implicit_wait: 10
+explicit_wait: 20
+page_load_timeout: 30
+
+# Test Data
+test_user:
+  username: "testuser@example.com"
+  password: "TestPass@123"
+
+# Reporting
+reports_dir: "reports"
+screenshot_on_failure: true
+
+# CI/CD
+environment: "staging"   # staging | production | dev

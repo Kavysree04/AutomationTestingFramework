@@ -1,0 +1,35 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "Test User One",
+      "email": "testuser1@example.com",
+      "role": "admin"
+    },
+    {
+      "id": 2,
+      "name": "Test User Two",
+      "email": "testuser2@example.com",
+      "role": "viewer"
+    }
+  ],
+  "api_endpoints": {
+    "users": "/users",
+    "posts": "/posts",
+    "comments": "/comments",
+    "todos": "/todos"
+  },
+  "web_elements": {
+    "login_page": {
+      "username_field": "id=username",
+      "password_field": "id=password",
+      "login_button": "xpath=//button[@type='submit']"
+    }
+  },
+  "expected_status_codes": {
+    "get": 200,
+    "post": 201,
+    "put": 200,
+    "delete": 200
+  }
+}

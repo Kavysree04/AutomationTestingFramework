@@ -1,0 +1,12 @@
+selenium==4.18.1
+webdriver-manager==4.0.1
+requests==2.31.0
+pytest==8.1.1
+pytest-html==4.1.1
+pytest-allure-adaptor==1.7.10
+allure-pytest==2.13.3
+python-dotenv==1.0.1
+PyYAML==6.0.1
+jsonschema==4.21.1
+faker==24.3.0
+colorlog==6.8.2
